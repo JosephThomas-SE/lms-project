@@ -29,6 +29,7 @@ export function Layout() {
 
   const navItems = [
     { to: '/', label: t('nav.dashboard'), icon: Home },
+    { to: '/catalog', label: t('nav.catalog'), icon: BookOpen },
     { to: '/hierarchy', label: t('nav.hierarchy'), icon: Building2 },
     { to: '/roles', label: t('nav.roles'), icon: Users },
     ...(canViewAudit ? [{ to: '/audit', label: t('nav.audit'), icon: ClipboardList }] : []),

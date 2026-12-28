@@ -1,6 +1,7 @@
 import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
+import multipart from '@fastify/multipart';
 import rateLimit from '@fastify/rate-limit';
 import { ERROR_CODES } from '@sslms/shared';
 import Fastify, { type FastifyInstance } from 'fastify';
@@ -11,7 +12,9 @@ import { AppError } from './lib/errors.js';
 import { resolveSession } from './plugins/auth.js';
 import { registerAuditRoutes } from './routes/audit.js';
 import { registerAuthRoutes } from './routes/auth.js';
+import { registerCatalogRoutes } from './routes/catalog.js';
 import { registerHealthRoutes } from './routes/health.js';
+import { registerImportRoutes } from './routes/imports.js';
 import { registerOrgRoutes } from './routes/org.js';
 import { registerUserAndRoleRoutes } from './routes/users.js';
 
@@ -45,6 +48,12 @@ export async function buildApp(config: AppConfig, pool: Pool): Promise<FastifyIn
   });
 
   await app.register(cookie);
+  await app.register(multipart, {
+    limits: {
+      fileSize: 5 * 1024 * 1024, // 5 MB max import file
+      files: 1,
+    },
+  });
 
   await app.register(rateLimit, {
     max: 120,
@@ -113,6 +122,8 @@ export async function buildApp(config: AppConfig, pool: Pool): Promise<FastifyIn
   registerOrgRoutes(app, pool);
   registerUserAndRoleRoutes(app, pool);
   registerAuditRoutes(app, pool);
+  registerCatalogRoutes(app, pool);
+  registerImportRoutes(app, pool);
 
   return app;
 }

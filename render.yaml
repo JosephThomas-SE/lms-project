@@ -1,0 +1,33 @@
+# Render Free Web Service blueprint for @sslms/api
+# Connect your persistent free PostgreSQL 16 database (e.g., Supabase Mumbai ap-south-1 or Neon)
+# by setting DATABASE_URL and MIGRATOR_DATABASE_URL in the Render dashboard.
+services:
+  - type: web
+    name: sslms-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci && npm run build -w @sslms/shared && npm run build -w @sslms/api
+    startCommand: node apps/api/dist/server.js
+    healthCheckPath: /api/v1/health/live
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: info
+      - key: API_HOST
+        value: 0.0.0.0
+      - key: API_PORT
+        value: 10000
+      - key: COOKIE_SECURE
+        value: 'true'
+      - key: SESSION_COOKIE_NAME
+        value: lms_session
+      - key: SESSION_TTL_HOURS
+        value: '168'
+      - key: DATABASE_URL
+        sync: false
+      - key: MIGRATOR_DATABASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false

@@ -3,8 +3,10 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth';
 import { Layout } from './components/Layout';
 import { AuditPage } from './pages/AuditPage';
+import { CatalogPage } from './pages/CatalogPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { HierarchyPage } from './pages/HierarchyPage';
+import { ImportPage } from './pages/ImportPage';
 import { LoginPage } from './pages/LoginPage';
 import { RolesPage } from './pages/RolesPage';
 
@@ -44,6 +46,8 @@ export function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route element={<ProtectedRoutes />}>
               <Route path="/" element={<DashboardPage />} />
+              <Route path="/catalog" element={<CatalogPage />} />
+              <Route path="/import" element={<ImportPage />} />
               <Route path="/hierarchy" element={<HierarchyPage />} />
               <Route path="/roles" element={<RolesPage />} />
               <Route path="/audit" element={<AuditPage />} />

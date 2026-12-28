@@ -1,0 +1,22 @@
+# Netlify free static site configuration for @sslms/web
+# After deploying apps/api to Render, replace https://YOUR-RENDER-API.onrender.com
+# below with your real Render service URL so /api/* requests stay first-party
+# (preventing Safari/iOS third-party cookie blocking).
+[build]
+  command = "npm ci && npm run build -w @sslms/shared && npm run build -w @sslms/web"
+  publish = "apps/web/dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  VITE_API_BASE_URL = "/api/v1"
+
+[[redirects]]
+  from = "/api/*"
+  to = "https://YOUR-RENDER-API.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
