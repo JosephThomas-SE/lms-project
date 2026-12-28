@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sslms-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sslms}
+      POSTGRES_USER: ${POSTGRES_USER:-lms_migrator}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lms_dev_password}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - sslms_pgdata:/var/lib/postgresql/data
+      - ./scripts/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lms_migrator} -d ${POSTGRES_DB:-sslms}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  sslms_pgdata:

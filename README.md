@@ -1,70 +1,54 @@
-# Getting Started with Create React App
+# Sunday School Library Management System (SSLMS)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Production-oriented multi-tenant Library Management System for Sunday School libraries across **Dioceses → Foranes → Churches**.
 
-## Available Scripts
+> **Documentation:** See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/PERMISSIONS.md`](docs/PERMISSIONS.md), [`docs/WORKFLOWS.md`](docs/WORKFLOWS.md), and [`docs/PLAN.md`](docs/PLAN.md).
 
-In the project directory, you can run:
+## Stack
 
-### `npm start`
+- **`packages/shared`** — TypeScript contracts, Zod DTOs, RBAC scope evaluator, 16-state inter-church borrowing state machine, and Malayalam Unicode normalizer (`NFC` + chillaksharam folding).
+- **`apps/api`** — Node.js 22, Fastify 5, Drizzle ORM, PostgreSQL 16 (Row-Level Security, `pg_trgm`, append-only `audit_logs`), Argon2id passwords, opaque DB-backed hashed session cookies.
+- **`apps/web`** — Vite, React 19, TypeScript, Tailwind CSS v4, TanStack Query, React Router, `i18next` (English & Malayalam with bundled `Noto Sans Malayalam`).
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Quick Start (Local)
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```bash
+# 1. Configure environment (dev placeholders only)
+cp .env.example .env
 
-### `npm test`
+# 2. Start PostgreSQL 16
+docker compose up -d postgres
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+# 3. Install dependencies and build shared contracts
+npm install
+npm run build -w @sslms/shared
 
-### `npm run build`
+# 4. Run migrations and seed demo data
+npm run db:migrate
+npm run db:seed
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+# 5. Start API (http://localhost:3001) and Web (http://localhost:5173)
+npm run dev:api
+npm run dev:web
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Verification
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
 
-### `npm run eject`
+## Demo Seed Accounts (Development Only)
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+All demo accounts use `SEED_DEMO_PASSWORD` from `.env` (except super admin, which uses `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`).
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+| Role | Email | Scope |
+| :--- | :--- | :--- |
+| Super Admin | `admin@sslms.local` | Whole system |
+| Diocese Approver | `diocese@sslms.local` | Demo Diocese |
+| Forane Vicar (Pala) | `forane.pala@sslms.local` | Pala Forane + Seat Church |
+| Church Vicar (St. Mary's) | `vicar.stmarys@sslms.local` | St. Mary's Church |
+| Librarian (St. Mary's) | `librarian.stmarys@sslms.local` | St. Mary's Church |

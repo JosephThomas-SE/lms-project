@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main, fix, 'v*']
+  pull_request:
+    branches: [main, 'v*']
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: sslms
+          POSTGRES_USER: lms_migrator
+          POSTGRES_PASSWORD: lms_dev_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U lms_migrator -d sslms"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      MIGRATOR_DATABASE_URL: postgres://lms_migrator:lms_dev_password@127.0.0.1:5432/sslms
+      DATABASE_URL: postgres://lms_app:lms_app_dev_password@127.0.0.1:5432/sslms
+      NODE_ENV: test
+      LOG_LEVEL: warn
+      SESSION_COOKIE_NAME: lms_session
+      SESSION_TTL_HOURS: '24'
+      COOKIE_SECURE: 'false'
+      CORS_ORIGIN: http://localhost:5173
+      SEED_ADMIN_EMAIL: admin@sslms.local
+      SEED_ADMIN_PASSWORD: ChangeMe!Admin123
+      SEED_DEMO_PASSWORD: ChangeMe!Demo123
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Bootstrap Postgres roles and extensions
+        run: |
+          psql "$MIGRATOR_DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/postgres-init/01-init.sql
+
+      - name: Build shared package
+        run: npm run build -w @sslms/shared
+
+      - name: Run database migrations and seed
+        run: |
+          npm run db:migrate
+          npm run db:seed
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run unit and integration tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build

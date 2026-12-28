@@ -1,0 +1,138 @@
+@import 'tailwindcss';
+
+/* Warm, calm parish Sunday School library design system (WCAG 2.2 AA) */
+:root {
+  --bg-canvas: #faf7f2;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1ebe1;
+  --text-primary: #1f2421;
+  --text-secondary: #525a54;
+  --accent-primary: #1f5a45;
+  --accent-primary-hover: #174635;
+  --accent-secondary: #7a283a;
+  --border-default: #ddd5c7;
+  --status-available-fg: #1e6b45;
+  --status-available-bg: #e6f4ec;
+  --status-reserved-fg: #8a5a00;
+  --status-reserved-bg: #fef3dc;
+  --status-overdue-fg: #9e1c2e;
+  --status-overdue-bg: #fde8eb;
+  color-scheme: light;
+}
+
+.dark {
+  --bg-canvas: #141311;
+  --bg-surface: #1e1c19;
+  --bg-subtle: #282521;
+  --text-primary: #f4efe6;
+  --text-secondary: #c2bbae;
+  --accent-primary: #4fa886;
+  --accent-primary-hover: #65bc9b;
+  --accent-secondary: #d47287;
+  --border-default: #3a352e;
+  --status-available-fg: #7bd9a8;
+  --status-available-bg: #143022;
+  --status-reserved-fg: #f2c464;
+  --status-reserved-bg: #33250b;
+  --status-overdue-fg: #ff8c9b;
+  --status-overdue-bg: #3a151b;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: 'Noto Sans Malayalam', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+      sans-serif;
+    line-height: 1.6;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  h1,
+  h2,
+  h3 {
+    line-height: 1.4;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    &:focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 1rem;
+  border-radius: 10px;
+  background-color: var(--accent-primary);
+  color: #ffffff;
+  font-weight: 600;
+  transition: background-color 150ms ease;
+  cursor: pointer;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-primary-hover);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 1rem;
+  border-radius: 10px;
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.field-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,57 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider, useAuth } from './auth';
+import { Layout } from './components/Layout';
+import { AuditPage } from './pages/AuditPage';
+import { DashboardPage } from './pages/DashboardPage';
+import { HierarchyPage } from './pages/HierarchyPage';
+import { LoginPage } from './pages/LoginPage';
+import { RolesPage } from './pages/RolesPage';
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
+function ProtectedRoutes() {
+  const { session, loading } = useAuth();
+  if (loading) {
+    return (
+      <div
+        className="min-h-screen flex items-center justify-center text-sm"
+        style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--text-secondary)' }}
+      >
+        Loading…
+      </div>
+    );
+  }
+  if (!session) {
+    return <Navigate to="/login" replace />;
+  }
+  return <Layout />;
+}
+
+export function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route element={<ProtectedRoutes />}>
+              <Route path="/" element={<DashboardPage />} />
+              <Route path="/hierarchy" element={<HierarchyPage />} />
+              <Route path="/roles" element={<RolesPage />} />
+              <Route path="/audit" element={<AuditPage />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </QueryClientProvider>
+  );
+}
