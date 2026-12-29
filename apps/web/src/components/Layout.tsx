@@ -32,9 +32,7 @@ export function Layout() {
 
   const roleLabels = i18n.language === 'ml' ? ROLE_LABELS_ML : ROLE_LABELS_EN;
   const hasChurchScope = (session?.effectiveScopes.churchIds.length ?? 0) > 0;
-  const canViewAudit =
-    session?.effectiveScopes.isSuperAdmin ||
-    (session?.effectiveScopes.dioceseApproverIds.length ?? 0) > 0;
+  const canViewAudit = Boolean(session?.effectiveScopes.isSuperAdmin);
 
   const handleLogout = async () => {
     await logout();

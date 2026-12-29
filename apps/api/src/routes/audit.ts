@@ -6,26 +6,27 @@ import { AppError } from '../lib/errors.js';
 import { requireAuth } from '../plugins/auth.js';
 
 export function registerAuditRoutes(app: FastifyInstance, pool: Pool): void {
+  // Strictly super_admin ONLY — no diocese_approver, forane_vicar, church_vicar, or librarian
   app.get('/api/v1/audit-logs', async (req, reply) => {
     const auth = requireAuth(req);
-    const { isSuperAdmin, dioceseApproverIds } = auth.effectiveScopes;
-    if (!isSuperAdmin && dioceseApproverIds.length === 0) {
+    if (!auth.effectiveScopes.isSuperAdmin) {
       throw new AppError(
         403,
         ERROR_CODES.FORBIDDEN,
-        'Only super admin or diocese approver can view audit logs.',
+        'Audit logs are accessible only to super admin.',
       );
     }
 
-    const query = req.query as { limit?: string };
+    const query = req.query as { limit?: string; action?: string; overrideOnly?: string };
     const limit = Math.min(Math.max(Number(query.limit ?? 50) || 50, 1), 200);
+    const actionFilter = (query.action ?? '').trim();
+    const overrideOnly = query.overrideOnly === 'true';
 
     const rows = await withDbContext(
       pool,
       {
         userId: auth.user.id,
-        isSuperAdmin,
-        dioceseIds: auth.effectiveScopes.dioceseApproverIds,
+        isSuperAdmin: true,
         requestId: req.id,
       },
       async (client) => {
@@ -38,9 +39,11 @@ export function registerAuditRoutes(app: FastifyInstance, pool: Pool): void {
                   a.diff, a.created_at AS "createdAt"
            FROM audit_logs a
            LEFT JOIN users u ON u.id = a.actor_user_id
+           WHERE ($1 = '' OR a.action ILIKE '%' || $1 || '%')
+             AND (NOT $2::boolean OR a.is_override = true)
            ORDER BY a.created_at DESC
-           LIMIT $1`,
-          [limit],
+           LIMIT $3`,
+          [actionFilter, overrideOnly, limit],
         );
         return res.rows;
       },

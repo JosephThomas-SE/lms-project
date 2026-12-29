@@ -86,7 +86,7 @@ Legend:
 | **Reports** — Church inventory / loans / overdue | ALL | DIO (aggregate) | FOR (aggregate) | OWN | OWN | NO |
 | **Reports** — Inter-church / Diocesan aggregates | ALL | DIO | FOR | OWN (own traffic) | OWN (own traffic) | NO |
 | **Notifications** — Read / Mark read | Self | Self | Self | Self | Self | NO |
-| **Audit Logs** — Read (append-only, no edit/delete) | ALL | DIO | FOR (no minor PII) | OWN (no minor PII) | NO | NO |
+| **Audit Logs** — Read (append-only, no edit/delete) | ALL | NO | NO | NO | NO | NO |
 | **Retention & Lending Settings** — Read / Update | ALL | DIO (read/update own DIO) | FOR (read) | OWN (read) | OWN (read) | NO |
 | **Bulk CSV/XLSX Import** — Stage / Preview / Commit | ALL\*³ | NO | NO | OWN | OWN | NO |
 | **Bulk Export** — Catalog / Aggregate Reports | ALL | DIO (aggregate) | FOR (aggregate) | OWN | OWN | NO |

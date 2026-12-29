@@ -208,7 +208,24 @@ export function RequestsPage() {
                     Confirm Copy
                   </button>
                 )}
-                {selected.status === 'pending_forane_approval' && (
+                {selected.status === 'pending_forane_endorsement' && (
+                  <button
+                    type="button"
+                    className="btn-primary text-xs"
+                    disabled={transitionMutation.isPending}
+                    onClick={() =>
+                      transitionMutation.mutate({
+                        id: selected.id,
+                        toStatus: 'pending_diocese_approval',
+                        reason: reason.trim() || undefined,
+                      })
+                    }
+                  >
+                    Raise to Diocese
+                  </button>
+                )}
+                {(selected.status === 'pending_forane_approval' ||
+                  selected.status === 'pending_diocese_approval') && (
                   <button
                     type="button"
                     className="btn-primary text-xs"
@@ -221,10 +238,32 @@ export function RequestsPage() {
                       })
                     }
                   >
-                    Approve
+                    {selected.status === 'pending_diocese_approval'
+                      ? 'Approve (Diocese)'
+                      : 'Approve'}
                   </button>
                 )}
-                {selected.status === 'approved' && (
+                {selected.status === 'approved' &&
+                  selected.requestType === 'cross_forane' &&
+                  !selected.copyCode && (
+                    <button
+                      type="button"
+                      className="btn-primary text-xs"
+                      disabled={transitionMutation.isPending}
+                      onClick={() =>
+                        transitionMutation.mutate({
+                          id: selected.id,
+                          toStatus: 'owner_confirmed',
+                          copyId: copyIdInput.trim() || undefined,
+                        })
+                      }
+                    >
+                      Confirm Copy
+                    </button>
+                  )}
+                {(selected.status === 'approved' &&
+                  (selected.requestType === 'same_forane' || selected.copyCode)) ||
+                selected.status === 'owner_confirmed' ? (
                   <button
                     type="button"
                     className="btn-primary text-xs"
@@ -238,7 +277,7 @@ export function RequestsPage() {
                   >
                     Dispatch Copy
                   </button>
-                )}
+                ) : null}
                 {selected.status === 'dispatched' && (
                   <button
                     type="button"

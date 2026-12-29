@@ -70,14 +70,14 @@ describe('v01 foundation & RBAC scope exit tests', () => {
     expect(audit.body.data.length).toBeGreaterThan(0);
   });
 
-  it('diocese_approver sees all churches in their diocese and audit logs', async () => {
+  it('diocese_approver sees all churches in their diocese and is blocked from audit logs', async () => {
     const cookies = await loginAs('diocese@sslms.local', config.SEED_DEMO_PASSWORD);
     const churches = await request(app.server).get('/api/v1/churches').set('Cookie', cookies);
     expect(churches.status).toBe(200);
     expect(churches.body.data).toHaveLength(4);
 
     const audit = await request(app.server).get('/api/v1/audit-logs').set('Cookie', cookies);
-    expect(audit.status).toBe(200);
+    expect(audit.status).toBe(403);
   });
 
   it('forane_vicar (Pala) sees only Pala Forane churches and cannot view audit logs', async () => {

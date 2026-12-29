@@ -63,7 +63,7 @@ const resources = {
       },
       audit: {
         title: 'Audit Log',
-        forbidden: 'Audit logs are visible only to super admin and diocese approvers.',
+        forbidden: 'Audit logs are visible only to super admin.',
         empty: 'No audit events recorded yet.',
         time: 'Time',
         actor: 'Actor',
@@ -217,7 +217,7 @@ const resources = {
       },
       audit: {
         title: 'ഓഡിറ്റ് ലോഗ്',
-        forbidden: 'സൂപ്പർ അഡ്മിനും രൂപത അംഗീകാരിക്കും മാത്രമാണ് ഓഡിറ്റ് ലോഗ് കാണാൻ കഴിയുക.',
+        forbidden: 'സൂപ്പർ അഡ്മിന് മാത്രമാണ് ഓഡിറ്റ് ലോഗ് കാണാൻ കഴിയുക.',
         empty: 'ഓഡിറ്റ് രേഖകൾ ഒന്നുമില്ല.',
         time: 'സമയം',
         actor: 'വ്യക്തി',
