@@ -14,6 +14,7 @@
     "@sslms/shared": "0.1.0",
     "@tailwindcss/vite": "^4.0.0",
     "@tanstack/react-query": "^5.64.2",
+    "@zxing/browser": "^0.1.5",
     "i18next": "^24.2.1",
     "lucide-react": "^0.473.0",
     "react": "^19.0.0",

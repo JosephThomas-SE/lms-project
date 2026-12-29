@@ -15,7 +15,10 @@ import { registerAuthRoutes } from './routes/auth.js';
 import { registerCatalogRoutes } from './routes/catalog.js';
 import { registerHealthRoutes } from './routes/health.js';
 import { registerImportRoutes } from './routes/imports.js';
+import { registerLoanRoutes } from './routes/loans.js';
+import { registerMemberRoutes } from './routes/members.js';
 import { registerOrgRoutes } from './routes/org.js';
+import { registerQrRoutes } from './routes/qr.js';
 import { registerUserAndRoleRoutes } from './routes/users.js';
 
 export async function buildApp(config: AppConfig, pool: Pool): Promise<FastifyInstance> {
@@ -124,6 +127,9 @@ export async function buildApp(config: AppConfig, pool: Pool): Promise<FastifyIn
   registerAuditRoutes(app, pool);
   registerCatalogRoutes(app, pool);
   registerImportRoutes(app, pool);
+  registerMemberRoutes(app, pool);
+  registerLoanRoutes(app, pool);
+  registerQrRoutes(app, pool);
 
   return app;
 }

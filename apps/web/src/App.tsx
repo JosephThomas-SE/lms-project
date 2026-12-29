@@ -7,8 +7,11 @@ import { CatalogPage } from './pages/CatalogPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { HierarchyPage } from './pages/HierarchyPage';
 import { ImportPage } from './pages/ImportPage';
+import { LoansPage } from './pages/LoansPage';
 import { LoginPage } from './pages/LoginPage';
+import { MembersPage } from './pages/MembersPage';
 import { RolesPage } from './pages/RolesPage';
+import { ScanLendPage } from './pages/ScanLendPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -48,6 +51,9 @@ export function App() {
               <Route path="/" element={<DashboardPage />} />
               <Route path="/catalog" element={<CatalogPage />} />
               <Route path="/import" element={<ImportPage />} />
+              <Route path="/scan" element={<ScanLendPage />} />
+              <Route path="/members" element={<MembersPage />} />
+              <Route path="/loans" element={<LoansPage />} />
               <Route path="/hierarchy" element={<HierarchyPage />} />
               <Route path="/roles" element={<RolesPage />} />
               <Route path="/audit" element={<AuditPage />} />

@@ -1,5 +1,18 @@
 import { ROLE_LABELS_EN, ROLE_LABELS_ML } from '@sslms/shared';
-import { BookOpen, Building2, ClipboardList, Globe, Home, LogOut, Moon, Sun, Users } from 'lucide-react';
+import {
+  BookOpen,
+  Building2,
+  ClipboardList,
+  Globe,
+  Home,
+  LogOut,
+  Moon,
+  QrCode,
+  Repeat,
+  Sun,
+  UserCheck,
+  Users,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
@@ -18,6 +31,7 @@ export function Layout() {
   }, [dark]);
 
   const roleLabels = i18n.language === 'ml' ? ROLE_LABELS_ML : ROLE_LABELS_EN;
+  const hasChurchScope = (session?.effectiveScopes.churchIds.length ?? 0) > 0;
   const canViewAudit =
     session?.effectiveScopes.isSuperAdmin ||
     (session?.effectiveScopes.dioceseApproverIds.length ?? 0) > 0;
@@ -30,6 +44,13 @@ export function Layout() {
   const navItems = [
     { to: '/', label: t('nav.dashboard'), icon: Home },
     { to: '/catalog', label: t('nav.catalog'), icon: BookOpen },
+    ...(hasChurchScope
+      ? [
+          { to: '/scan', label: t('nav.scan'), icon: QrCode },
+          { to: '/members', label: t('nav.members'), icon: UserCheck },
+          { to: '/loans', label: t('nav.loans'), icon: Repeat },
+        ]
+      : []),
     { to: '/hierarchy', label: t('nav.hierarchy'), icon: Building2 },
     { to: '/roles', label: t('nav.roles'), icon: Users },
     ...(canViewAudit ? [{ to: '/audit', label: t('nav.audit'), icon: ClipboardList }] : []),
