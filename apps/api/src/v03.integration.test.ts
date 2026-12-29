@@ -161,9 +161,17 @@ describe('v03 members, DPDP consent, QR, concurrency double-lend, and full loan 
     );
     const borrowerId = loanRow.rows[0]!.member_id;
 
-    const anon = await request(app.server)
+    // Librarian (lowest role) MUST be blocked from anonymizing member records
+    const anonForbidden = await request(app.server)
       .post(`/api/v1/members/${borrowerId}/anonymize`)
       .set('Cookie', cookies);
+    expect(anonForbidden.status).toBe(403);
+
+    // Church vicar CAN anonymize member records
+    const vicarCookies = await loginAs('vicar.stmarys@sslms.local', config.SEED_DEMO_PASSWORD);
+    const anon = await request(app.server)
+      .post(`/api/v1/members/${borrowerId}/anonymize`)
+      .set('Cookie', vicarCookies);
     expect(anon.status).toBe(200);
     expect(anon.body.data.fullName).toBe('Anonymized Member');
 

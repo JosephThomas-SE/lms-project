@@ -160,7 +160,16 @@ export function registerMemberRoutes(app: FastifyInstance, pool: Pool): void {
         requestId: req.id,
       },
       async (client) => {
-        const res = await client.query(
+        const res = await client.query<{
+          id: string;
+          diocese_id: string;
+          forane_id: string;
+          church_id: string;
+          full_name: string;
+          class_label: string;
+          parental_consent_status: string;
+          archived_at: Date | null;
+        }>(
           `UPDATE members
            SET full_name = COALESCE($1, full_name),
                class_label = COALESCE($2, class_label),
@@ -171,9 +180,8 @@ export function registerMemberRoutes(app: FastifyInstance, pool: Pool): void {
                END,
                updated_at = now()
            WHERE id = $4
-           RETURNING id, full_name AS "fullName", class_label AS "classLabel",
-                     parental_consent_status AS "parentalConsentStatus",
-                     archived_at AS "archivedAt"`,
+           RETURNING id, diocese_id, forane_id, church_id, full_name, class_label,
+                     parental_consent_status, archived_at`,
           [
             parsed.data.fullName ?? null,
             parsed.data.classLabel ?? null,
@@ -181,8 +189,27 @@ export function registerMemberRoutes(app: FastifyInstance, pool: Pool): void {
             id,
           ],
         );
-        if (!res.rows[0]) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Member not found.');
-        return res.rows[0];
+        const updated = res.rows[0];
+        if (!updated) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Member not found.');
+        await writeAuditLog(client, {
+          actorUserId: auth.user.id,
+          actorRole: auth.primaryRole,
+          action: 'member.update',
+          resourceType: 'member',
+          resourceId: id,
+          dioceseId: updated.diocese_id,
+          foraneId: updated.forane_id,
+          churchId: updated.church_id,
+          requestId: req.id,
+          diff: { classLabel: parsed.data.classLabel, archived: parsed.data.archived },
+        });
+        return {
+          id: updated.id,
+          fullName: updated.full_name,
+          classLabel: updated.class_label,
+          parentalConsentStatus: updated.parental_consent_status,
+          archivedAt: updated.archived_at,
+        };
       },
     );
     return reply.send({ data: row });
@@ -255,6 +282,13 @@ export function registerMemberRoutes(app: FastifyInstance, pool: Pool): void {
   app.post('/api/v1/members/:id/anonymize', async (req, reply) => {
     const auth = requireAuth(req);
     const id = uuidSchema.parse((req.params as { id: string }).id);
+    if (!auth.effectiveScopes.isSuperAdmin && auth.effectiveScopes.churchVicarIds.length === 0) {
+      throw new AppError(
+        403,
+        ERROR_CODES.FORBIDDEN,
+        'Only a church vicar or super admin can anonymize member records.',
+      );
+    }
     if (auth.effectiveScopes.churchIds.length === 0) {
       requireOverrideReasonIfSuperAdmin(auth, false, (req.body as { reason?: string })?.reason);
     }

@@ -667,6 +667,14 @@ export function registerCatalogRoutes(app: FastifyInstance, pool: Pool): void {
            WHERE cp.archived_at IS NULL AND t.archived_at IS NULL
            ORDER BY c.name ASC, cp.accession_code ASC`,
         );
+        await writeAuditLog(client, {
+          actorUserId: auth.user.id,
+          actorRole: auth.primaryRole,
+          action: 'catalog.export',
+          resourceType: 'catalog',
+          requestId: req.id,
+          diff: { rowCount: res.rows.length },
+        });
         return res.rows;
       },
     );

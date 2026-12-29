@@ -9,6 +9,7 @@ import type { Pool } from 'pg';
 import { ZodError } from 'zod';
 import type { AppConfig } from './config.js';
 import { AppError } from './lib/errors.js';
+import { registerAuditHook } from './plugins/audit-hook.js';
 import { resolveSession } from './plugins/auth.js';
 import { registerAuditRoutes } from './routes/audit.js';
 import { registerAuthRoutes } from './routes/auth.js';
@@ -19,6 +20,7 @@ import { registerLoanRoutes } from './routes/loans.js';
 import { registerMemberRoutes } from './routes/members.js';
 import { registerOrgRoutes } from './routes/org.js';
 import { registerQrRoutes } from './routes/qr.js';
+import { registerRequestRoutes } from './routes/requests.js';
 import { registerUserAndRoleRoutes } from './routes/users.js';
 
 export async function buildApp(config: AppConfig, pool: Pool): Promise<FastifyInstance> {
@@ -120,6 +122,7 @@ export async function buildApp(config: AppConfig, pool: Pool): Promise<FastifyIn
     });
   });
 
+  registerAuditHook(app, pool);
   registerHealthRoutes(app, pool);
   registerAuthRoutes(app, pool, config);
   registerOrgRoutes(app, pool);
@@ -130,6 +133,7 @@ export async function buildApp(config: AppConfig, pool: Pool): Promise<FastifyIn
   registerMemberRoutes(app, pool);
   registerLoanRoutes(app, pool);
   registerQrRoutes(app, pool);
+  registerRequestRoutes(app, pool);
 
   return app;
 }

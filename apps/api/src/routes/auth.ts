@@ -52,14 +52,51 @@ export function registerAuthRoutes(app: FastifyInstance, pool: Pool, config: App
 
       const user = userRes.rows[0];
       if (!user) {
+        const client = await pool.connect();
+        try {
+          await writeAuditLog(client, {
+            action: 'auth.login_failed',
+            resourceType: 'user',
+            requestId: req.id,
+            diff: { reason: 'unknown_email' },
+          });
+        } finally {
+          client.release();
+        }
         throw new AppError(401, ERROR_CODES.INVALID_CREDENTIALS, 'Invalid email or password.');
       }
 
       if (!user.is_active) {
+        const client = await pool.connect();
+        try {
+          await writeAuditLog(client, {
+            actorUserId: user.id,
+            action: 'auth.login_failed',
+            resourceType: 'user',
+            resourceId: user.id,
+            requestId: req.id,
+            diff: { reason: 'account_inactive' },
+          });
+        } finally {
+          client.release();
+        }
         throw new AppError(403, ERROR_CODES.ACCOUNT_INACTIVE, 'This account is inactive.');
       }
 
       if (user.locked_until && user.locked_until.getTime() > Date.now()) {
+        const client = await pool.connect();
+        try {
+          await writeAuditLog(client, {
+            actorUserId: user.id,
+            action: 'auth.login_failed',
+            resourceType: 'user',
+            resourceId: user.id,
+            requestId: req.id,
+            diff: { reason: 'account_locked' },
+          });
+        } finally {
+          client.release();
+        }
         throw new AppError(
           423,
           ERROR_CODES.ACCOUNT_LOCKED,
@@ -74,10 +111,23 @@ export function registerAuthRoutes(app: FastifyInstance, pool: Pool, config: App
           nextCount >= config.MAX_FAILED_LOGINS
             ? new Date(Date.now() + config.LOCKOUT_MINUTES * 60_000)
             : null;
-        await pool.query(
-          `UPDATE users SET failed_login_count = $1, locked_until = $2, updated_at = now() WHERE id = $3`,
-          [nextCount, lockUntil, user.id],
-        );
+        const client = await pool.connect();
+        try {
+          await client.query(
+            `UPDATE users SET failed_login_count = $1, locked_until = $2, updated_at = now() WHERE id = $3`,
+            [nextCount, lockUntil, user.id],
+          );
+          await writeAuditLog(client, {
+            actorUserId: user.id,
+            action: 'auth.login_failed',
+            resourceType: 'user',
+            resourceId: user.id,
+            requestId: req.id,
+            diff: { reason: 'invalid_password', failedCount: nextCount, locked: !!lockUntil },
+          });
+        } finally {
+          client.release();
+        }
         throw new AppError(401, ERROR_CODES.INVALID_CREDENTIALS, 'Invalid email or password.');
       }
 
@@ -139,10 +189,23 @@ export function registerAuthRoutes(app: FastifyInstance, pool: Pool, config: App
     const rawToken = req.cookies[config.SESSION_COOKIE_NAME];
     if (rawToken) {
       const tokenHash = sha256Hex(rawToken);
-      await pool.query(
-        `UPDATE sessions SET revoked_at = now() WHERE token_hash = $1 AND revoked_at IS NULL`,
-        [tokenHash],
-      );
+      const client = await pool.connect();
+      try {
+        await client.query(
+          `UPDATE sessions SET revoked_at = now() WHERE token_hash = $1 AND revoked_at IS NULL`,
+          [tokenHash],
+        );
+        await writeAuditLog(client, {
+          actorUserId: req.auth?.user.id ?? null,
+          actorRole: req.auth?.primaryRole ?? null,
+          action: 'auth.logout',
+          resourceType: 'session',
+          resourceId: req.auth?.sessionId ?? null,
+          requestId: req.id,
+        });
+      } finally {
+        client.release();
+      }
     }
     reply.clearCookie(config.SESSION_COOKIE_NAME, { path: '/' });
     return reply.send({ status: 'ok' });

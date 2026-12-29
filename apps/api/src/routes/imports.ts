@@ -225,7 +225,24 @@ export function registerImportRoutes(app: FastifyInstance, pool: Pool): void {
             JSON.stringify(stagedRows),
           ],
         );
-        return res.rows[0];
+        const jobRow = res.rows[0]!;
+        await writeAuditLog(client, {
+          actorUserId: auth.user.id,
+          actorRole: auth.primaryRole,
+          action: 'import.stage',
+          resourceType: 'import_job',
+          resourceId: jobRow.id as string,
+          churchId,
+          requestId: req.id,
+          diff: {
+            fileName: file.filename,
+            fileType,
+            totalRows: stagedRows.length,
+            validRows,
+            errorRows,
+          },
+        });
+        return jobRow;
       },
     );
 

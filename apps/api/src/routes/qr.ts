@@ -3,6 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import type { Pool } from 'pg';
 import QRCode from 'qrcode';
 import { withDbContext } from '../db/pool.js';
+import { writeAuditLog } from '../lib/audit.js';
 import { AppError } from '../lib/errors.js';
 import { requireAuth } from '../plugins/auth.js';
 
@@ -51,7 +52,17 @@ export function registerQrRoutes(app: FastifyInstance, pool: Pool): void {
       },
       async (client) => {
         const res = await client.query(`${lookupSql} AND cp.qr_token = $1 LIMIT 1`, [qrToken]);
-        return res.rows[0] ?? null;
+        const found = res.rows[0] ?? null;
+        await writeAuditLog(client, {
+          actorUserId: auth.user.id,
+          actorRole: auth.primaryRole,
+          action: 'qr.lookup',
+          resourceType: 'copy',
+          resourceId: found ? (found.id as string) : null,
+          requestId: req.id,
+          diff: { mode: 'qr', found: !!found },
+        });
+        return found;
       },
     );
     if (!row) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Copy not found in your church.');
@@ -77,7 +88,17 @@ export function registerQrRoutes(app: FastifyInstance, pool: Pool): void {
           `${lookupSql} AND upper(cp.accession_code) = upper($1) LIMIT 1`,
           [code],
         );
-        return res.rows[0] ?? null;
+        const found = res.rows[0] ?? null;
+        await writeAuditLog(client, {
+          actorUserId: auth.user.id,
+          actorRole: auth.primaryRole,
+          action: 'qr.lookup',
+          resourceType: 'copy',
+          resourceId: found ? (found.id as string) : null,
+          requestId: req.id,
+          diff: { mode: 'accession', code, found: !!found },
+        });
+        return found;
       },
     );
     if (!row) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Copy not found in your church.');
@@ -110,6 +131,14 @@ export function registerQrRoutes(app: FastifyInstance, pool: Pool): void {
            ORDER BY cp.accession_code ASC
            LIMIT 100`,
         );
+        await writeAuditLog(client, {
+          actorUserId: auth.user.id,
+          actorRole: auth.primaryRole,
+          action: 'qr.sheet_export',
+          resourceType: 'copy',
+          requestId: req.id,
+          diff: { labelCount: res.rows.length },
+        });
         return res.rows;
       },
     );

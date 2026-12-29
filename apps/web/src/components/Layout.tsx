@@ -52,6 +52,7 @@ export function Layout() {
         ]
       : []),
     { to: '/hierarchy', label: t('nav.hierarchy'), icon: Building2 },
+    { to: '/requests', label: t('nav.requests'), icon: Repeat },
     { to: '/roles', label: t('nav.roles'), icon: Users },
     ...(canViewAudit ? [{ to: '/audit', label: t('nav.audit'), icon: ClipboardList }] : []),
   ];
