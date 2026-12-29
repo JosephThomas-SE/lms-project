@@ -13,6 +13,7 @@ import type { Pool, PoolClient } from 'pg';
 import { withDbContext } from '../db/pool.js';
 import { writeAuditLog } from '../lib/audit.js';
 import { AppError } from '../lib/errors.js';
+import { defaultNotificationProvider } from '../lib/notifications.js';
 import { requireAuth } from '../plugins/auth.js';
 
 async function appendRequestEvent(
@@ -542,6 +543,14 @@ export function registerRequestRoutes(app: FastifyInstance, pool: Pool): void {
           reason: reason ?? null,
           requestId: req.id,
           diff: { fromStatus: r.status, requestedTo: toStatus, finalStatus, copyId: effectiveCopyId },
+        });
+
+        await defaultNotificationProvider.send(client, {
+          recipientUserId: r.requested_by,
+          type: 'request_status_changed',
+          title: `Request updated: ${finalStatus}`,
+          body: `Your inter-church request moved from ${r.status} to ${finalStatus}.`,
+          linkPath: '/requests',
         });
 
         return { id, fromStatus: r.status, status: finalStatus, copyId: effectiveCopyId };

@@ -10,6 +10,8 @@ import { ImportPage } from './pages/ImportPage';
 import { LoansPage } from './pages/LoansPage';
 import { LoginPage } from './pages/LoginPage';
 import { MembersPage } from './pages/MembersPage';
+import { NotificationsPage } from './pages/NotificationsPage';
+import { ReportsPage } from './pages/ReportsPage';
 import { RequestsPage } from './pages/RequestsPage';
 import { RolesPage } from './pages/RolesPage';
 import { ScanLendPage } from './pages/ScanLendPage';
@@ -56,6 +58,8 @@ export function App() {
               <Route path="/members" element={<MembersPage />} />
               <Route path="/loans" element={<LoansPage />} />
               <Route path="/requests" element={<RequestsPage />} />
+              <Route path="/reports" element={<ReportsPage />} />
+              <Route path="/notifications" element={<NotificationsPage />} />
               <Route path="/hierarchy" element={<HierarchyPage />} />
               <Route path="/roles" element={<RolesPage />} />
               <Route path="/audit" element={<AuditPage />} />

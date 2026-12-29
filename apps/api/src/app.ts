@@ -18,8 +18,10 @@ import { registerHealthRoutes } from './routes/health.js';
 import { registerImportRoutes } from './routes/imports.js';
 import { registerLoanRoutes } from './routes/loans.js';
 import { registerMemberRoutes } from './routes/members.js';
+import { registerNotificationRoutes } from './routes/notifications.js';
 import { registerOrgRoutes } from './routes/org.js';
 import { registerQrRoutes } from './routes/qr.js';
+import { registerReportRoutes } from './routes/reports.js';
 import { registerRequestRoutes } from './routes/requests.js';
 import { registerUserAndRoleRoutes } from './routes/users.js';
 
@@ -134,6 +136,8 @@ export async function buildApp(config: AppConfig, pool: Pool): Promise<FastifyIn
   registerLoanRoutes(app, pool);
   registerQrRoutes(app, pool);
   registerRequestRoutes(app, pool);
+  registerNotificationRoutes(app, pool);
+  registerReportRoutes(app, pool);
 
   return app;
 }

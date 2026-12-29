@@ -1,5 +1,7 @@
 import { ROLE_LABELS_EN, ROLE_LABELS_ML } from '@sslms/shared';
 import {
+  BarChart3,
+  Bell,
   BookOpen,
   Building2,
   ClipboardList,
@@ -49,8 +51,10 @@ export function Layout() {
           { to: '/loans', label: t('nav.loans'), icon: Repeat },
         ]
       : []),
-    { to: '/hierarchy', label: t('nav.hierarchy'), icon: Building2 },
     { to: '/requests', label: t('nav.requests'), icon: Repeat },
+    { to: '/reports', label: t('nav.reports'), icon: BarChart3 },
+    { to: '/notifications', label: t('nav.notifications'), icon: Bell },
+    { to: '/hierarchy', label: t('nav.hierarchy'), icon: Building2 },
     { to: '/roles', label: t('nav.roles'), icon: Users },
     ...(canViewAudit ? [{ to: '/audit', label: t('nav.audit'), icon: ClipboardList }] : []),
   ];

@@ -1,11 +1,22 @@
 import { ROLE_LABELS_EN, ROLE_LABELS_ML } from '@sslms/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { apiFetch } from '../api';
 import { useAuth } from '../auth';
 
-interface ListResponse<T> {
-  data: T[];
+interface DashboardSummary {
+  pendingApprovals: number;
+  inTransit: number;
+  overdueCount: number;
+  recentActivity: Array<{
+    id: string;
+    status: string;
+    bookTitle: string;
+    requesterChurchName: string;
+    ownerChurchName: string;
+    createdAt: string;
+  }>;
 }
 
 export function DashboardPage() {
@@ -13,21 +24,10 @@ export function DashboardPage() {
   const { session } = useAuth();
   const roleLabels = i18n.language === 'ml' ? ROLE_LABELS_ML : ROLE_LABELS_EN;
 
-  const dioceses = useQuery({
-    queryKey: ['dioceses'],
-    queryFn: () => apiFetch<ListResponse<{ id: string }>>('/dioceses'),
+  const summary = useQuery({
+    queryKey: ['reports-summary'],
+    queryFn: () => apiFetch<{ data: DashboardSummary }>('/reports/summary'),
   });
-  const foranes = useQuery({
-    queryKey: ['foranes'],
-    queryFn: () => apiFetch<ListResponse<{ id: string }>>('/foranes'),
-  });
-  const churches = useQuery({
-    queryKey: ['churches'],
-    queryFn: () => apiFetch<ListResponse<{ id: string }>>('/churches'),
-  });
-
-  const isLoading = dioceses.isLoading || foranes.isLoading || churches.isLoading;
-  const isError = dioceses.isError || foranes.isError || churches.isError;
 
   return (
     <div className="space-y-6">
@@ -40,11 +40,11 @@ export function DashboardPage() {
         </p>
       </div>
 
-      {isLoading ? (
+      {summary.isLoading ? (
         <div className="card p-6 text-sm" style={{ color: 'var(--text-secondary)' }}>
           {t('dashboard.loading')}
         </div>
-      ) : isError ? (
+      ) : summary.isError ? (
         <div
           role="alert"
           className="card p-6 flex items-center justify-between gap-4"
@@ -54,40 +54,64 @@ export function DashboardPage() {
           }}
         >
           <span className="text-sm font-medium">{t('dashboard.error')}</span>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => {
-              void dioceses.refetch();
-              void foranes.refetch();
-              void churches.refetch();
-            }}
-          >
+          <button type="button" className="btn-secondary" onClick={() => void summary.refetch()}>
             {t('dashboard.retry')}
           </button>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="card p-5">
+          <Link to="/requests" className="card p-5 hover:opacity-90">
             <div className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-              {t('dashboard.diocesesInScope')}
+              {t('dashboard.pendingApprovals')}
             </div>
-            <div className="text-3xl font-bold mt-1">{dioceses.data?.data.length ?? 0}</div>
-          </div>
-          <div className="card p-5">
+            <div className="text-3xl font-bold mt-1">{summary.data?.data.pendingApprovals ?? 0}</div>
+          </Link>
+          <Link to="/loans" className="card p-5 hover:opacity-90">
             <div className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-              {t('dashboard.foranesInScope')}
+              {t('dashboard.overdueBooks')}
             </div>
-            <div className="text-3xl font-bold mt-1">{foranes.data?.data.length ?? 0}</div>
-          </div>
-          <div className="card p-5">
+            <div
+              className="text-3xl font-bold mt-1"
+              style={{
+                color:
+                  (summary.data?.data.overdueCount ?? 0) > 0
+                    ? 'var(--status-overdue-fg)'
+                    : 'var(--text-primary)',
+              }}
+            >
+              {summary.data?.data.overdueCount ?? 0}
+            </div>
+          </Link>
+          <Link to="/requests" className="card p-5 hover:opacity-90">
             <div className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-              {t('dashboard.churchesInScope')}
+              {t('dashboard.inTransit')}
             </div>
-            <div className="text-3xl font-bold mt-1">{churches.data?.data.length ?? 0}</div>
-          </div>
+            <div className="text-3xl font-bold mt-1">{summary.data?.data.inTransit ?? 0}</div>
+          </Link>
         </div>
       )}
+
+      <section className="card p-5 space-y-3">
+        <h2 className="text-lg font-semibold">{t('dashboard.recentActivity')}</h2>
+        {!summary.data?.data.recentActivity.length ? (
+          <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+            {t('reports.none')}
+          </p>
+        ) : (
+          <ul className="divide-y text-sm" style={{ borderColor: 'var(--border-default)' }}>
+            {summary.data.data.recentActivity.map((act) => (
+              <li key={act.id} className="py-2 flex flex-wrap justify-between gap-2">
+                <span>
+                  <strong>{act.bookTitle}</strong> ({act.requesterChurchName} → {act.ownerChurchName})
+                </span>
+                <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                  {act.status} · {new Date(act.createdAt).toLocaleString()}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <section className="card p-5 space-y-3">
         <h2 className="text-lg font-semibold">{t('dashboard.activeScope')}</h2>
